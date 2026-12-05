@@ -16,7 +16,7 @@ package jp.root42.indolently;
 import java.util.Comparator;
 import java.util.function.Function;
 
-import static jp.root42.indolently.Indolently.*;
+import static jp.root42.indolently.Indolently.set;
 
 import org.junit.Test;
 

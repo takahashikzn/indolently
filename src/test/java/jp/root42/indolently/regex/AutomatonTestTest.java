@@ -17,7 +17,7 @@ import java.util.Random;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-import static jp.root42.indolently.Indolently.*;
+import static jp.root42.indolently.Indolently.retest;
 
 import org.junit.Test;
 
@@ -126,19 +126,19 @@ public class AutomatonTestTest {
 
     @Test
     public void translatable() {
-        for (final var p : TRANSLATABLE)
+        for (final var p: TRANSLATABLE)
             assertThat(AutomatonTest.of(p).present()).as("translatable: %s", p).isTrue();
     }
 
     @Test
     public void declined() {
-        for (final var p : DECLINED)
+        for (final var p: DECLINED)
             assertThat(AutomatonTest.of(p).present()).as("declined: %s", p).isFalse();
     }
 
     @Test
     public void equivalent() {
-        for (final var row : EQUIVALENT) {
+        for (final var row: EQUIVALENT) {
             final var ptrn = Pattern.compile(row[0]);
             final var tester = retest(row[0]);
 
@@ -175,7 +175,7 @@ public class AutomatonTestTest {
      */
     @Test
     public void differential() {
-        for (final var seed : new long[] { 1, 7, 42 }) {
+        for (final var seed: new long[] { 1, 7, 42 }) {
             final var rnd = new Random(seed);
 
             final var in = new String[32];
@@ -205,7 +205,7 @@ public class AutomatonTestTest {
                 if (tester.empty()) continue;
                 translated++;
 
-                for (final var s : in) {
+                for (final var s: in) {
                     assertThat(tester.get().test(s)).as("matches: %s vs %s", dump(p), dump(s)) //
                         .isEqualTo(ptrn.matcher(s).matches());
 
@@ -221,7 +221,7 @@ public class AutomatonTestTest {
 
     private static String dump(final String s) {
         final var sb = new StringBuilder();
-        for (final var c : s.toCharArray())
+        for (final var c: s.toCharArray())
             sb.append(((0x20 <= c) && (c < 0x7f)) ? String.valueOf(c) : String.format("\\u%04x", (int) c));
         return sb.toString();
     }

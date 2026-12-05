@@ -111,8 +111,7 @@ public class AsyncIOTest {
     public void alreadyCancelledTransferDoesNotTouchExchange() {
         final var ex = new CountingExchange();
 
-        assertThatThrownBy(() -> AsyncIO.transfer(ex, (total, idle) -> true, 1000, 5000))
-            .isInstanceOf(CancellationException.class);
+        assertThatThrownBy(() -> AsyncIO.transfer(ex, (total, idle) -> true, 1000, 5000)).isInstanceOf(CancellationException.class);
 
         ex.assertUntouched();
     }

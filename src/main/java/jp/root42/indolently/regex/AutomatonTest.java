@@ -19,7 +19,6 @@ import java.util.regex.MatchResult;
 import dk.brics.automaton.AutomatonMatcher;
 import dk.brics.automaton.RegExp;
 import dk.brics.automaton.RunAutomaton;
-
 import jp.root42.indolently.ref.$;
 
 import static jp.root42.indolently.Indolently.*;

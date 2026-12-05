@@ -19,9 +19,11 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import jp.root42.indolently.io.LinuxMemInfo;
-import org.junit.Test;
 
 import static jp.root42.indolently.Indolently.*;
+
+import org.junit.Test;
+
 import static org.assertj.core.api.Assertions.*;
 
 
@@ -29,14 +31,12 @@ public class RegexiveTest {
 
     @Test
     public void jdkEntryPointsWorkWithoutOptionalLibraries() throws Exception {
-        assertThat(withoutOptionalLibraries("match"))
-            .containsExactly("value", "value", "value", "true", "loaded");
+        assertThat(withoutOptionalLibraries("match")).containsExactly("value", "value", "value", "true", "loaded");
     }
 
     @Test
     public void jdkSyntaxErrorsWorkWithoutOptionalLibraries() throws Exception {
-        assertThat(withoutOptionalLibraries("syntaxErrors"))
-            .containsExactly(PatternSyntaxException.class.getName(), PatternSyntaxException.class.getName());
+        assertThat(withoutOptionalLibraries("syntaxErrors")).containsExactly(PatternSyntaxException.class.getName(), PatternSyntaxException.class.getName());
     }
 
     @Test
@@ -50,8 +50,7 @@ public class RegexiveTest {
         // Lookbehind is valid in JDK regex but unsupported by RE2.
         final var pattern = "(?<=prefix:)value";
         assertThat(Pattern.compile(pattern).matcher("prefix:value").find()).isTrue();
-        final var expected = catchThrowableOfType(com.google.re2j.PatternSyntaxException.class,
-            () -> com.google.re2j.Pattern.compile(pattern));
+        final var expected = catchThrowableOfType(com.google.re2j.PatternSyntaxException.class, () -> com.google.re2j.Pattern.compile(pattern));
         final var actual = catchThrowableOfType(PatternSyntaxException.class, () -> re2(pattern));
 
         assertThat(expected).isNotNull();
@@ -81,12 +80,8 @@ public class RegexiveTest {
             final var pattern = "(?<=prefix:)value";
             final var text = "prefix:value";
             final var results = new String[] {
-                re(pattern).group(text, 0).get(),
-                re1(pattern).group(text, 0).get(),
-                re(Pattern.compile(pattern)).group(text, 0).get(),
-                Boolean.toString(retest("value").test("value")),
-                "loaded"
-            };
+                re(pattern).group(text, 0).get(), re1(pattern).group(text, 0).get(), re(Pattern.compile(pattern)).group(text, 0).get(),
+                Boolean.toString(retest("value").test("value")), "loaded" };
             LinuxMemInfo.available(); // Initialization also compiles the /proc/meminfo pattern with re().
             return results;
         }
