@@ -392,10 +392,11 @@ public class LargeBuffer
     }
 
     private InputStream openFile() throws IOException {
-        if (this.codec == Codec.NONE) return openRead(this.file);
-
-        // A decoded stream owns its bytes, so the source file can be closed immediately.
-        try (var in = openRead(this.file)) { return this.codec.decompress(in); }
+        final var in = openRead(this.file);
+        InputStream out = null;
+        // A decoded stream owns its bytes, so the source file can be closed immediately. A codec that returns the input itself keeps it open.
+        try { return out = this.codec.decompress(in); } //
+        finally { if (out != in) in.close(); }
     }
 
     private void checkState() { if (this.buf == null && this.file == null) throw new IllegalStateException("already closed"); }
@@ -481,7 +482,7 @@ public class LargeBuffer
         /**
          * Fully decodes the input before returning a stream independent of it.
          * The caller retains ownership of the input and may close it as soon as this method returns.
-         * The identity codec {@link #NONE} is handled separately and returns the input itself.
+         * A codec may instead return the input itself, as {@link #NONE} does; the input is then left open for the returned stream.
          *
          * @param in caller-owned encoded input
          * @return a stream containing the decoded bytes
