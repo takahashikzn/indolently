@@ -13,7 +13,6 @@
 // limitations under the License.
 package jp.root42.indolently.conc.lock;
 
-import java.util.Comparator;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -95,13 +94,14 @@ public interface PriorityGate
                 implements Comparable<Ticket> {
 
                 @Override
-                public int compareTo(final Ticket that) { return Comparator.comparingInt(Ticket::nice).thenComparingLong(Ticket::seq).compare(this, that); }
+                public int compareTo(final Ticket that) { return (this.nice != that.nice) ? Integer.compare(this.nice, that.nice) : Long.compare(this.seq, that.seq); }
             }
 
             @Override
             public boolean acquire(final Nice nice, final long timeout, final TimeUnit unit) throws InterruptedException {
 
                 final var ticket = new Ticket(this.nextTicketSeq(), narrow(-20, nice.val(), 19));
+                var acquired = false;
 
                 if (this.waitingThreads.offer(ticket)) //
                     try {
@@ -111,8 +111,14 @@ public interface PriorityGate
                         for (var waitNs = this.intervalNs; //
                              0 < (waitNs = Math.min(waitUntilNs - System.nanoTime(), waitNs)); Concurrentive.onSpinWait()) //
                             if (this.gate.tryAcquire() || (this.waitingThreads.peek() == ticket && this.gate.tryAcquire(waitNs, TimeUnit.NANOSECONDS)))
-                                return true;
-                    } finally { this.waitingThreads.remove(ticket); }
+                                return acquired = true;
+                    } finally {
+                        // OutOfMemoryError can surface here (lock contention allocates); a permit taken above would never be released
+                        try { this.waitingThreads.remove(ticket); } catch (final Throwable e) {
+                            if (acquired) this.gate.release();
+                            throw e;
+                        }
+                    }
 
                 return false;
             }
