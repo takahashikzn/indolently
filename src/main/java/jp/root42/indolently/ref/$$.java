@@ -28,8 +28,7 @@ import static java.util.Objects.requireNonNull;
  */
 @SuppressWarnings("InstanceofThis")
 public sealed interface $$<L, R>
-    extends Serializable
-    permits $$.Left, $$.Right {
+    extends Serializable {
 
     record Left<L, R>(L val)
         implements $$<L, R>, Supplier<L> {

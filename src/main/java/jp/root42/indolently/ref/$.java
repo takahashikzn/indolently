@@ -41,8 +41,7 @@ import static java.util.Objects.requireNonNull;
  * @author takahashikzn
  */
 public sealed interface $<T>
-    extends Serializable, Supplier<T>
-    permits $.Just, $.None {
+    extends Serializable, Supplier<T> {
 
     record Just<T>(T val)
         implements $<T> {
